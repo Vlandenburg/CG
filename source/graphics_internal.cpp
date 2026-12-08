@@ -389,9 +389,9 @@ Context context;
 bool initialize(GLFWwindow* const window) {
 	vkb::InstanceBuilder ib;
 
-	auto ibr = ib.require_api_version(VK_MAKE_VERSION(1, 1, 0))
-				 .request_validation_layers()
-				 .build();
+	auto ibr = ib.require_api_version(VK_MAKE_VERSION(1, 3, 0))
+             .request_validation_layers()
+             .build();
 
 	auto vkb_instance = ibr.value();
 	vk_instance = vkb_instance.instance;
@@ -404,15 +404,15 @@ bool initialize(GLFWwindow* const window) {
 		return false;
 	}
 
+	VkPhysicalDeviceVulkan13Features features13{};
 	vkb::PhysicalDeviceSelector pds(vkb_instance, vk_surface);
+	features13.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES;
+	features13.dynamicRendering = VK_TRUE;
 
 	auto pds_result = pds.prefer_gpu_device_type(vkb::PreferredDeviceType::discrete)
-						 .require_present()
-						 .select();
-	if (!pds_result) {
-		std::cerr << pds_result.error().message() << '\n';
-		return false;
-	}
+                     .require_present()
+                     .set_required_features_13(features13)
+                     .select();
 
 	auto vkb_physical_device = pds_result.value();
 
